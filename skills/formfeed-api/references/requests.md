@@ -151,32 +151,21 @@ Console.WriteLine($"{render.GetProperty("status")} {render.GetProperty("download
 `Render.java`
 
 ```java
-import java.net.URI;
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
-import java.nio.file.Files;
-import java.nio.file.Path;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import dev.formfeed.Formfeed;
+import dev.formfeed.RenderRequest;
+import java.io.File;
 
 public class Render {
   public static void main(String[] args) throws Exception {
-    String data = Files.readString(Path.of("data.json"));
-    String body = """
-        {
-          "template": "invoice",
-          "filename": "invoice-2026-0042.pdf",
-          "data": %s
-        }
-        """.formatted(data);
+    var formfeed = Formfeed.builder().apiKey(System.getenv("FORMFEED_API_KEY")).build();
+    var data = new ObjectMapper().readTree(new File("data.json"));
 
-    HttpRequest request = HttpRequest.newBuilder(URI.create("https://api-eu.formfeed.dev/v1/renders"))
-        .header("Authorization", "Bearer " + System.getenv("FORMFEED_API_KEY"))
-        .header("Content-Type", "application/json")
-        .POST(HttpRequest.BodyPublishers.ofString(body))
-        .build();
-
-    HttpResponse<String> response = HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofString());
-    System.out.println(response.body()); // status, download_url, page_count, units …
+    var request = RenderRequest.template("invoice")
+        .data(data)
+        .filename("invoice-2026-0042.pdf");
+    var render = formfeed.renders().create(request);
+    System.out.println(render.getStatus() + " " + render.getDownloadUrl());
   }
 }
 ```
