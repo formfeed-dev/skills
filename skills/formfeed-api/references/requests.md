@@ -125,25 +125,18 @@ func main() {
 `Program.cs`
 
 ```csharp
-using System.Net.Http.Headers;
-using System.Net.Http.Json;
 using System.Text.Json;
+using Formfeed;
 
-var body = new
+using var formfeed = new FormfeedClient(Environment.GetEnvironmentVariable("FORMFEED_API_KEY"));
+
+var render = await formfeed.Renders.CreateAsync(new RenderRequest
 {
-    template = "invoice",
-    data = JsonDocument.Parse(File.ReadAllText("data.json")).RootElement,
-    filename = "invoice-2026-0042.pdf",
-};
-
-using var http = new HttpClient();
-http.DefaultRequestHeaders.Authorization =
-    new AuthenticationHeaderValue("Bearer", Environment.GetEnvironmentVariable("FORMFEED_API_KEY"));
-
-var response = await http.PostAsJsonAsync("https://api-eu.formfeed.dev/v1/renders", body);
-var render = await response.Content.ReadFromJsonAsync<JsonElement>();
-
-Console.WriteLine($"{render.GetProperty("status")} {render.GetProperty("download_url")}");
+    Template = "invoice",
+    Data = JsonSerializer.Deserialize<Dictionary<string, object?>>(File.ReadAllText("data.json")),
+    Filename = "invoice-2026-0042.pdf",
+});
+Console.WriteLine($"{render.Status} {render.DownloadUrl}");
 ```
 
 ## Java
