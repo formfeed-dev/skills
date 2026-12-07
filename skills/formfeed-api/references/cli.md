@@ -84,16 +84,19 @@ Write the e-invoice XML of a data set, offline: the XML a render embeds in the P
 | `--profile <profile>` | basic or en16931 (default: the template's settings, else en16931) |
 | `--validate` | also send the written file to the API's validator, which says which rules it passed; it counts one of the organisation's validations of the day, Starter plan and above |
 
-### `formfeed render <slug>`
+### `formfeed render <slug\|file>`
 
-True render through the API from the local files (test keys are free). **renders: units with a live key**.
+True render through the API from the local files (test keys are free): a project's template by its slug, or an HTML template file (.html) filled with --data, also outside a project, with the files beside it sent along. **renders: units with a live key**.
 
 | Flag | Meaning |
 | --- | --- |
-| `--data <name-or-file>` | data set name or a JSON file |
-| `--out <file>` | output file (default: <slug>.<ext>) |
-| `--output <format>` | pdf, png, jpg, webp, docx or pptx (default: the template's kind and settings) |
+| `--data <name-or-file>` | data set name or a JSON file; for a template file, a JSON file (default: no data) |
+| `--out <file>` | output file (default: <slug>.<ext>, or the file name with <ext>) |
+| `--output <format>` | pdf, png, jpg, webp, docx or pptx (default: the template's kind and settings; pdf for a template file) |
 | `--remote` | render the published remote version instead of local files |
+| `--engine <engine>` | template file: jinja2 (default), liquid or handlebars |
+| `--settings <file>` | template file: a JSON file of render settings; its header, footer and PDF metadata are filled with the data too |
+| `--root <folder>` | template file: the folder the files beside it are sent along from, which it lies inside (default: its own folder) |
 
 ### `formfeed dev [slug]`
 
@@ -287,17 +290,20 @@ Remove a file from the workspace library (the local copy stays). **changes the w
 
 ### `formfeed pdf convert <source>`
 
-Convert a Word, Excel, PowerPoint, OpenDocument, RTF or HTML file to PDF (Starter plan and above); a render id (rnd_…) of a Word or PowerPoint template converts its output. A Markdown file (.md) is rendered as a Markdown document on every plan, its pictures inside its folder sent along. **renders: units with a live key**: Starter plan and above.
+Turn a file or a web page into a PDF. A public web page by its https address and an HTML file (.html, with the stylesheets, scripts, pictures and fonts beside it sent along) print with Chromium, and a Markdown file (.md, its pictures inside its folder sent along) renders as a document, on every plan. A Word, Excel, PowerPoint, OpenDocument or RTF file converts with LibreOffice (Starter plan and above), as does a render id (rnd_…) of a Word or PowerPoint template. **renders: units with a live key**: office files from the Starter plan.
 
 | Flag | Meaning |
 | --- | --- |
-| `--out <file>` | output file (default: the file name with .pdf, or <render id>.pdf) |
-| `--page-ranges <ranges>` | pages to convert, e.g. 1-3,5 |
-| `--landscape` | landscape for spreadsheets, Markdown and documents without their own page setup |
+| `--out <file>` | output file (default: the file name with .pdf, the last part of the address, or <render id>.pdf) |
+| `--page-ranges <ranges>` | pages to keep, e.g. 1-3,5 |
+| `--landscape` | landscape pages; for an office file, spreadsheets and documents without their own page setup |
+| `--paper <format>` | Markdown, HTML and web pages: the paper size, one of A0, A1, A2, A3, A4, A5, A6, Letter, Legal, Tabloid, Ledger (default A4) |
+| `--wait-for <selector>` | HTML and web pages: print once a visible element matches this CSS selector, for content a script draws after loading |
+| `--root <folder>` | HTML: the folder the files beside it are sent along from, which the file lies inside (default: its own folder) |
+| `--settings <file>` | Markdown, HTML and web pages: a JSON file of render settings, which the other options go over |
 | `--single-page-sheets` | each spreadsheet sheet on one page |
 | `--theme <theme>` | Markdown: document (default) or none |
 | `--css <file>` | Markdown: a stylesheet after the theme |
-| `--settings <file>` | Markdown: a JSON file of render settings, which the other options go over |
 | `--raw-html` | Markdown: write raw HTML in the text as it stands instead of showing it as text |
 | `--no-highlight` | Markdown: print code in the text's colour instead of colouring the fences that name a language |
 | `--math` | Markdown: typeset formulas ($…$, $$…$$ and math fences) with KaTeX; a $ is text without it |

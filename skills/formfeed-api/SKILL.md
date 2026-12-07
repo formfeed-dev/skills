@@ -1,6 +1,6 @@
 ---
 name: formfeed-api
-description: Write application code that creates documents with the Formfeed API. Use when code should render a PDF, image, Word or PowerPoint file from a Formfeed template or from HTML, wait for an asynchronous render, send a batch, receive and verify Formfeed webhooks, or handle Formfeed's errors, in TypeScript or JavaScript with @formfeed/sdk, in Python with the formfeed package, or over plain HTTP from any other language.
+description: Write application code that creates documents with the Formfeed API. Use when code should render a PDF, image, Word or PowerPoint file from a Formfeed template, from HTML or from a web page, wait for an asynchronous render, send a batch, receive and verify Formfeed webhooks, or handle Formfeed's errors, in TypeScript or JavaScript with @formfeed/sdk, in Python with the formfeed package, or over plain HTTP from any other language.
 license: MIT
 ---
 
@@ -93,6 +93,34 @@ const render = await client.renders.create({
   A picture from the disk goes as a `data:image/` address; `formfeed pdf convert report.md` sends
   the pictures inside the file's folder that way by itself.
 - Every plan, one unit per started five pages, as for any PDF. `validate_data` does not apply.
+
+## A web page or an HTML file
+
+A page that is online, or HTML the application has already made, needs no template either:
+
+```ts
+import { Formfeed } from '@formfeed/sdk';
+
+const client = new Formfeed({ apiKey: process.env.FORMFEED_API_KEY! });
+
+const render = await client.renders.create({
+  url: 'https://example.com/pricing',
+  settings: { waitFor: { selector: '#plans' }, printBackground: true },
+  filename: 'pricing.pdf',
+});
+```
+
+- **`url`** is a public `https` address. Formfeed fetches the page as a browser would, without the
+  cookies, sign-in or headers of the caller, so a page behind a sign-in prints its sign-in form:
+  send that page's HTML instead. Addresses on a local or private host are refused.
+- **`html`** takes the place of `template`: up to 5 MB, printed with Chromium on every plan. A
+  relative name in a fragment is a file of the workspace library; a complete document (one that
+  starts with `<!doctype html>`) loads only what it names by an `https` or `data:` address.
+- **`settings`** set the paper, margins, a header and footer, page ranges and a wait for a selector,
+  as they do for a template.
+- From a terminal, `formfeed pdf convert https://example.com/pricing` prints a page, and
+  `formfeed pdf convert page.html` a file with the stylesheets, scripts, pictures and fonts beside
+  it; `formfeed render invoice.html --data invoice.json` fills a template file first.
 
 ## A PDF that already exists
 
