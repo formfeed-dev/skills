@@ -123,6 +123,11 @@ When this session has the Formfeed MCP tools, they work on the workspace's store
   `403 forbidden` with the reason: tell the person, and try no other way around it.
 - **Not Word or PowerPoint:** their document is changed in Word or PowerPoint and uploaded in
   Formfeed; the tools do not save it.
+- **Made in the visual editor:** such a template carries its design in `settings.design`, and the
+  editor wrote its `html` and `css` from it. Leave the design as you read it, and tell the person
+  before you save a change to `html` or `css`: the save's check then warns with `design-stale`, and
+  Formfeed opens the template as code until the person keeps your change or applies the design
+  again, which undoes it.
 - Save only when the conversation asked for a change. A draft changes no document, but the team
   sees it in the version history, and a new template counts towards the plan's template limit.
   More: [template drafts](https://docs.formfeed.dev/integrations/mcp#drafts).

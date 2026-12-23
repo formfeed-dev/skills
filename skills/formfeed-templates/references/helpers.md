@@ -33,7 +33,7 @@ Formats a number with grouping. With decimals, exactly that many (rounded half a
 
 `date(value, format?, tz?, locale?)`
 
-Formats a date with date-fns tokens (e.g. 'dd.MM.yyyy', 'PPP'). Accepts ISO strings, epoch numbers and 'now'.
+Formats a date with date-fns tokens (e.g. 'dd.MM.yyyy', 'PPP'). Accepts ISO strings, written dates such as '12.03.2024' (day first) or '12 March 2024', epoch numbers and 'now'. A date without a time stays that day in every timezone. Any other text is printed as it is, also a date without its year.
 
 - Jinja2: `{{ invoice.date \| date('dd.MM.yyyy') }}`
 - Liquid: `{{ invoice.date \| date: 'dd.MM.yyyy' }}`
@@ -507,9 +507,9 @@ QR code as an SVG data URI for an <img> src. Give the image an `alt` that says w
 
 ### `barcode`
 
-`barcode(value, { type = 'code128', height = 12, width, text = true, scale = 2 })`
+`barcode(value, { type = 'code128', height = 12, width, text = true, scale = 2, color = '#000000', background })`
 
-Barcode (code128, ean13, ean8, upc, itf14, code39, datamatrix, pdf417) as an SVG data URI. Give the image an `alt` with the value it encodes.
+Barcode (code128, ean13, ean8, upc, itf14, code39, datamatrix, pdf417) as an SVG data URI. `color` colours the bars and the digits, `background` fills the space behind them, which is transparent without it; both take a hex colour. Give the image an `alt` with the value it encodes.
 
 - Jinja2: `<img src="{{ barcode(item.sku, { type: 'code128' }) }}" alt="Barcode {{ item.sku }}">`
 - Liquid: `<img src="{{ item.sku \| barcode: type: 'code128' }}" alt="Barcode {{ item.sku }}">`
